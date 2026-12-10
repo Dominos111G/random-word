@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Random word</title>
+</head>
+<body>
+  <div id="dane">Loading...</div>
+
+  <script>
+  function mulberry32(seed) {
+    return function() {
+      let t = seed += 0x6D2B79F5;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+  }
+
+  function getDailySeed() {
+    const now = new Date();
+    const year = now.getUTCFullYear();
+    const month = now.getUTCMonth() + 1;
+    const day = now.getUTCDate();
+    
+    return year * 10000 + month * 100 + day;
+  }
+
+  function getRandom(array, rng) {
+    const index = Math.floor(rng() * array.length);
+    return array[index];
+  }
+
+  async function loadData(lang) {
+    const res = await fetch('./data-' + lang + '.json');
+    if (!res.ok) throw new Error('Error getting data.');
+    return await res.json();
+  }
+
+  async function init() {
+    const kontener = document.getElementById('dane');
+    const params = new URLSearchParams(window.location.search);
+    
+    const lang = params.get('lang') ?? 'en';
+    const isDaily = params.get('daily') === 'true';
+
+    try {
+      const loaded = await loadData(lang);
+      const rng = isDaily ? mulberry32(getDailySeed()) : Math.random;
+      const wylosowanyObiekt = getRandom(loaded, rng);
+
+      kontener.textContent = JSON.stringify(wylosowanyObiekt, null, 2);
+    
+    } catch (err) {
+      kontener.textContent = 'Could not get data: ' + err.message;
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

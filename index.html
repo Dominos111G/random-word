@@ -25,11 +25,10 @@
 
   function getRandom(array, rng) {
     const index = Math.floor(rng() * array.length);
-    return array[index];
+    return array[index]; // Zwraca pojedynczy string, np. "apple"
   }
 
   async function loadData(lang) {
-    // Upewnij się, że pliki data-pl.json i data-en.json są w tym samym folderze
     const res = await fetch('./data-' + lang + '.json');
     if (!res.ok) throw new Error('Error getting data.');
     return await res.json();
@@ -43,19 +42,13 @@
     try {
       const loaded = await loadData(lang);
       const rng = isDaily ? mulberry32(getDailySeed()) : Math.random;
-      const wylosowanyObiekt = getRandom(loaded, rng);
+      const wylosowaneSlowo = getRandom(loaded, rng); // np. "apple"
 
-      // ZMIANA: Ustawiamy nagłówek, że zwracamy JSON i wyświetlamy TYLKO dane
-      document.body.style.margin = "0";
-      document.body.style.padding = "0";
-      document.body.innerHTML = `<pre style="display:none;">${JSON.stringify(wylosowanyObiekt)}</pre>`;
-      
-      // Opcjonalnie: jeśli chcesz, aby przeglądarka ładnie to pokazywała, 
-      // ale Qt i tak odczyta tylko surowy tekst z tagu <pre>
-      document.body.innerText = JSON.stringify(wylosowanyObiekt, null, 2);
+      // Wrzucamy TYLKO czysty string do body, bez żadnych tagów HTML
+      document.body.innerText = wylosowaneSlowo;
       
     } catch (err) {
-      document.body.innerText = JSON.stringify({ error: err.message });
+      document.body.innerText = "ERROR"; // C++ to odczyta jako błąd
     }
   }
 

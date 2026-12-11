@@ -2,11 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Random word</title>
+  <title>Random word API</title>
 </head>
 <body>
-  <div id="dane">Loading...</div>
-
   <script>
   function mulberry32(seed) {
     return function() {
@@ -22,7 +20,6 @@
     const year = now.getUTCFullYear();
     const month = now.getUTCMonth() + 1;
     const day = now.getUTCDate();
-    
     return year * 10000 + month * 100 + day;
   }
 
@@ -32,15 +29,14 @@
   }
 
   async function loadData(lang) {
+    // Upewnij się, że pliki data-pl.json i data-en.json są w tym samym folderze
     const res = await fetch('./data-' + lang + '.json');
     if (!res.ok) throw new Error('Error getting data.');
     return await res.json();
   }
 
   async function init() {
-    const kontener = document.getElementById('dane');
     const params = new URLSearchParams(window.location.search);
-    
     const lang = params.get('lang') ?? 'en';
     const isDaily = params.get('daily') === 'true';
 
@@ -49,10 +45,17 @@
       const rng = isDaily ? mulberry32(getDailySeed()) : Math.random;
       const wylosowanyObiekt = getRandom(loaded, rng);
 
-      kontener.textContent = JSON.stringify(wylosowanyObiekt, null, 2);
-    
+      // ZMIANA: Ustawiamy nagłówek, że zwracamy JSON i wyświetlamy TYLKO dane
+      document.body.style.margin = "0";
+      document.body.style.padding = "0";
+      document.body.innerHTML = `<pre style="display:none;">${JSON.stringify(wylosowanyObiekt)}</pre>`;
+      
+      // Opcjonalnie: jeśli chcesz, aby przeglądarka ładnie to pokazywała, 
+      // ale Qt i tak odczyta tylko surowy tekst z tagu <pre>
+      document.body.innerText = JSON.stringify(wylosowanyObiekt, null, 2);
+      
     } catch (err) {
-      kontener.textContent = 'Could not get data: ' + err.message;
+      document.body.innerText = JSON.stringify({ error: err.message });
     }
   }
 
